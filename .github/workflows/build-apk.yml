@@ -1,0 +1,83 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web bundle for APK (offline-bundled)
+        env:
+          CAPACITOR_BUILD: 'true'
+        run: npm run build
+
+      - name: Generate Android project & sync assets
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Apply Legder orange launcher icon
+        run: |
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "android/app/src/main/res/$dir"
+            cp public/pwa-192x192.png "android/app/src/main/res/$dir/ic_launcher.png"
+            cp public/pwa-192x192.png "android/app/src/main/res/$dir/ic_launcher_round.png"
+            cp public/pwa-512x512.png "android/app/src/main/res/$dir/ic_launcher_foreground.png"
+          done
+
+      - name: Build Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare APK file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Legder-ShivAgro.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Legder-APK
+          path: Legder-ShivAgro.apk
+
+      - name: Publish direct APK download on Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest Legder-ShivAgro.apk --clobber
+          else
+            gh release create latest Legder-ShivAgro.apk \
+              --title "Legder Android App (Latest APK)" \
+              --notes "Download Legder-ShivAgro.apk directly on your Android phone and tap to install. Works 100% offline with zero hosting."
+          fi

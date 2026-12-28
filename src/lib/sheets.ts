@@ -17,6 +17,7 @@ import {
   TaxMode,
 } from '../types';
 import { buildSummaries, round2 } from './calculations';
+import { isNativeAndroidApp, saveAndShareTextNative } from './nativeDownload';
 
 export class SheetsApiError extends Error {
   status: number;
@@ -1098,6 +1099,10 @@ export function exportEntriesToCsv(entries: LedgerEntry[]): string {
 }
 
 export function triggerFileDownload(content: string, filename: string, mimeType: string) {
+  if (isNativeAndroidApp()) {
+    void saveAndShareTextNative(content, filename, mimeType);
+    return;
+  }
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

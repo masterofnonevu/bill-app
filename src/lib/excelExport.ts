@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import { LedgerEntry } from '../types';
 import { buildSummaries, round2 } from './calculations';
+import { isNativeAndroidApp, saveAndShareBlobNative } from './nativeDownload';
 
 function mapEntryForAccounting(e: LedgerEntry) {
   const gstTotal = round2((e.cgstAmount || 0) + (e.sgstAmount || 0) + (e.igstAmount || 0));
@@ -131,5 +132,13 @@ export function downloadAccountingExcel(params: {
 
   const safeBiz = (businessName || 'Shiv_Agro_Product').replace(/[^a-zA-Z0-9]+/g, '_');
   const fileName = `${safeBiz}_Accounting_${period}.xlsx`;
+  if (isNativeAndroidApp()) {
+    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
+    const blob = new Blob([out], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    void saveAndShareBlobNative(blob, fileName, fileName);
+    return;
+  }
   XLSX.writeFile(wb, fileName);
 }

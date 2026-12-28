@@ -96,7 +96,7 @@ const CLOSED_CONFIRM: ConfirmDialogState = {
 export default function App() {
   const initialStorageMode = getSavedStorageMode();
   const [storageMode, setStorageMode] = useState<StorageMode>(initialStorageMode);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(initialStorageMode !== 'local');
+  const [isCheckingAuth, setIsCheckingAuth] = useState(initialStorageMode === 'sheets');
   const [needsAuth, setNeedsAuth] = useState(initialStorageMode !== 'local');
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -166,7 +166,7 @@ export default function App() {
   const isLocalMode = storageMode === 'local';
 
   useEffect(() => {
-    if (storageMode === 'local') {
+    if (storageMode !== 'sheets') {
       setIsCheckingAuth(false);
       return;
     }
