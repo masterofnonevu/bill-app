@@ -2,7 +2,6 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { BusinessSettings, TaxMode } from '../types';
 import { amountToIndianWords, formatDateDisplay, round2 } from './calculations';
-import { isNativeAndroidApp, saveAndShareBlobNative } from './nativeDownload';
 
 export interface InvoiceLineItem {
   productType: string;
@@ -358,13 +357,7 @@ export function generateGstInvoicePdf(input: InvoiceDocumentInput): jsPDF {
 export function downloadGstInvoicePdf(input: InvoiceDocumentInput) {
   const doc = generateGstInvoicePdf(input);
   const safeNo = (input.invoiceNo || 'Invoice').replace(/[^a-zA-Z0-9-_]/g, '_');
-  const fileName = `${safeNo}.pdf`;
-  if (isNativeAndroidApp()) {
-    const blob = doc.output('blob');
-    void saveAndShareBlobNative(blob, fileName, `Invoice ${input.invoiceNo}`);
-    return;
-  }
-  doc.save(fileName);
+  doc.save(`${safeNo}.pdf`);
 }
 
 export async function shareInvoicePdfNative(input: InvoiceDocumentInput): Promise<'shared' | 'downloaded'> {
@@ -372,20 +365,6 @@ export async function shareInvoicePdfNative(input: InvoiceDocumentInput): Promis
   const safeNo = (input.invoiceNo || 'Invoice').replace(/[^a-zA-Z0-9-_]/g, '_');
   const fileName = `${safeNo}.pdf`;
   const blob = doc.output('blob');
-
-  if (isNativeAndroidApp()) {
-    try {
-      await saveAndShareBlobNative(
-        blob,
-        fileName,
-        `${input.settings.businessName || 'Shiv Agro Product'} — Invoice ${input.invoiceNo}`
-      );
-    } catch {
-      // User cancelled share sheet
-    }
-    return 'shared';
-  }
-
   const file = new File([blob], fileName, { type: 'application/pdf' });
 
   if (

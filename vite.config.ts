@@ -6,17 +6,14 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
-  const isCapacitorBuild = process.env.CAPACITOR_BUILD === 'true';
   return {
     base: './',
     plugins: [
       react(),
       tailwindcss(),
-      ...(!isCapacitorBuild
-        ? [
-            VitePWA({
-              registerType: 'autoUpdate',
-              manifest: {
+      VitePWA({
+        registerType: 'autoUpdate',
+        manifest: {
           id: './',
           name: 'Legder — Shiv Agro Product',
           short_name: 'Legder',
@@ -55,9 +52,7 @@ export default defineConfig(() => {
         devOptions: {
           enabled: false,
         },
-            }),
-          ]
-        : []),
+      }),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
