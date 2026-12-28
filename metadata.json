@@ -1,0 +1,6 @@
+{
+  "name": "Legder",
+  "description": "Mobile-friendly Google Sheets inventory, sales tracking, and GST invoice manager for Pasta, Macaroni, and packaged goods businesses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
